@@ -5,14 +5,15 @@ export interface Question {
   num1: number;
   num2: number;
   answer: number;
+  options: number[];
 }
 
 export function generateQuestions(difficulty: Difficulty): Question[] {
   const questions: Question[] = [];
   const count = 10;
-  
+
   let min: number, max: number;
-  
+
   switch (difficulty) {
     case 'easy':
       min = 2;
@@ -36,22 +37,43 @@ export function generateQuestions(difficulty: Difficulty): Question[] {
   while (questions.length < count) {
     const num1 = Math.floor(Math.random() * (max - min + 1)) + min;
     const num2 = Math.floor(Math.random() * (9 - 1 + 1)) + 1; // 1~9단 곱함
-    
-    // 상 난이도의 경우 num2도 범위 내에서 조절할 수 있으나, 일반적으로 구구단은 ? * 1~9 형태가 많으므로 유지
-    // 다만 상(11~19)의 경우 11*11 등도 나올 수 있게 조정 가능
+
     let effectiveNum2 = num2;
     if (difficulty === 'hard') {
-      effectiveNum2 = Math.floor(Math.random() * (19 - 2 + 1)) + 2; 
+      effectiveNum2 = Math.floor(Math.random() * (19 - 2 + 1)) + 2;
     }
 
     const pair = `${num1}x${effectiveNum2}`;
     if (!usedPairs.has(pair)) {
       usedPairs.add(pair);
+      const answer = num1 * effectiveNum2;
+
+      // Generate options
+      const options = new Set<number>();
+      options.add(answer);
+
+      while (options.size < 4) {
+        // Generate a plausible wrong answer
+        const dev1 = Math.floor(Math.random() * 5) - 2; // -2 ~ 2
+        const dev2 = Math.floor(Math.random() * 5) - 2; // -2 ~ 2
+        let wrongAnswer = (num1 + dev1) * (effectiveNum2 + dev2);
+
+        // Ensure the wrong answer is positive and not already in options
+        if (wrongAnswer <= 0 || wrongAnswer === answer) {
+          wrongAnswer = answer + (Math.floor(Math.random() * 10) + 1) * (Math.random() < 0.5 ? 1 : -1);
+        }
+
+        if (wrongAnswer > 0 && !options.has(wrongAnswer)) {
+          options.add(wrongAnswer);
+        }
+      }
+
       questions.push({
         id: questions.length + 1,
         num1,
         num2: effectiveNum2,
-        answer: num1 * effectiveNum2,
+        answer,
+        options: Array.from(options).sort(() => Math.random() - 0.5),
       });
     }
   }
