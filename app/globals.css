@@ -6,10 +6,10 @@
   --color-pastel-purple: #f3e8ff;
   --color-pastel-yellow: #fef9c3;
   --color-pastel-green: #dcfce7;
-  
+
   --color-brand-primary: #8b5cf6;
   --color-brand-secondary: #ec4899;
-  
+
   --radius-xl: 1rem;
   --radius-2xl: 1.5rem;
   --radius-3xl: 2rem;
@@ -21,7 +21,10 @@
 }
 
 body {
-  background: linear-gradient(135deg, var(--color-pastel-blue) 0%, var(--color-pastel-pink) 100%);
+  background: linear-gradient(rgba(224, 242, 254, 0.9), rgba(255, 228, 230, 0.9)), url('/math_background.png');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
   min-height: 100vh;
   color: var(--foreground);
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
