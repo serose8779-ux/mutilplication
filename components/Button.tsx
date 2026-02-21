@@ -18,12 +18,12 @@ export default function Button({
     variant = 'primary',
     type = 'button',
 }: ButtonProps) {
-    const baseStyles = 'px-6 py-3 rounded-3xl font-bold transition-all duration-200 active:scale-95 shadow-md flex items-center justify-center gap-2';
+    const baseStyles = 'px-6 py-3 rounded-3xl font-black transition-all duration-200 active:scale-95 shadow-lg flex items-center justify-center gap-2';
 
     const variants = {
-        primary: 'bg- brand-primary text-white hover:bg-brand-primary/90',
-        secondary: 'bg-brand-secondary text-white hover:bg-brand-secondary/90',
-        outline: 'border-2 border-brand-primary text-brand-primary hover:bg-brand-primary/10 bg-white/50',
+        primary: 'bg-brand-primary text-white hover:bg-brand-primary/90 shadow-brand-primary/20',
+        secondary: 'bg-brand-secondary text-white hover:bg-brand-secondary/90 shadow-brand-secondary/20',
+        outline: 'border-2 border-brand-primary text-brand-primary hover:bg-brand-primary/10 bg-white shadow-brand-primary/10',
         ghost: 'text-brand-primary hover:bg-brand-primary/10',
     };
 

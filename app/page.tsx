@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Trophy, RefreshCw, ChevronRight, Calculator, CheckCircle2, XCircle } from 'lucide-react';
+import { Trophy, RefreshCw, Calculator, CheckCircle2, XCircle } from 'lucide-react';
 import { Difficulty, Question, generateQuestions } from '@/lib/quiz';
 import Button from '@/components/Button';
 import Card from '@/components/Card';
@@ -15,10 +15,8 @@ export default function Home() {
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
   const [questions, setQuestions] = useState<Question[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [userAnswer, setUserAnswer] = useState('');
   const [score, setScore] = useState(0);
   const [wrongAnswers, setWrongAnswers] = useState<(Question & { userTyped: string })[]>([]);
-  const inputRef = useRef<HTMLInputElement>(null);
 
   const startQuiz = (diff: Difficulty) => {
     setDifficulty(diff);
@@ -27,38 +25,31 @@ export default function Home() {
     setCurrentIndex(0);
     setScore(0);
     setWrongAnswers([]);
-    setUserAnswer('');
     setStep('quiz');
   };
 
-  const handleAnswerSubmit = (e?: React.FormEvent) => {
-    e?.preventDefault();
-    if (!userAnswer.trim()) return;
-
+  const handleAnswerSubmit = (answer: number) => {
     const currentQuestion = questions[currentIndex];
-    const isCorrect = parseInt(userAnswer) === currentQuestion.answer;
+    const isCorrect = answer === currentQuestion.answer;
 
     if (isCorrect) {
       setScore((prev) => prev + 1);
     } else {
       setWrongAnswers((prev) => [
         ...prev,
-        { ...currentQuestion, userTyped: userAnswer },
+        { ...currentQuestion, userTyped: answer.toString() },
       ]);
     }
 
     if (currentIndex < questions.length - 1) {
       setCurrentIndex((prev) => prev + 1);
-      setUserAnswer('');
     } else {
       setStep('result');
     }
   };
 
   useEffect(() => {
-    if (step === 'quiz' && inputRef.current) {
-      inputRef.current.focus();
-    }
+    // No longer need to focus input as there is no input
   }, [step, currentIndex]);
 
   return (
@@ -119,7 +110,7 @@ export default function Home() {
               <ProgressBar current={currentIndex + 1} total={questions.length} />
             </div>
 
-            <Card className="text-center space-y-8">
+            <Card className="text-center space-y-12">
               <div className="text-6xl md:text-8xl font-black text-gray-800 tracking-wider flex items-center justify-center gap-4">
                 <span className="text-brand-primary">{questions[currentIndex].num1}</span>
                 <span className="text-gray-400 text-4xl md:text-5xl">×</span>
@@ -128,19 +119,18 @@ export default function Home() {
                 <span className="text-gray-300">?</span>
               </div>
 
-              <form onSubmit={handleAnswerSubmit} className="flex gap-2">
-                <input
-                  ref={inputRef}
-                  type="number"
-                  value={userAnswer}
-                  onChange={(e) => setUserAnswer(e.target.value)}
-                  placeholder="정답 입력"
-                  className="w-full px-6 py-4 text-center text-2xl font-bold bg-white/50 border-2 border-gray-100 rounded-3xl focus:border-brand-primary focus:outline-none transition-all placeholder:text-gray-200"
-                />
-                <Button type="submit" className="shrink-0 aspect-square px-4">
-                  <ChevronRight className="w-6 h-6" />
-                </Button>
-              </form>
+              <div className="grid grid-cols-2 gap-4">
+                {questions[currentIndex].options.map((option, idx) => (
+                  <Button
+                    key={idx}
+                    onClick={() => handleAnswerSubmit(option)}
+                    variant="outline"
+                    className="py-6 text-3xl h-24 bg-white/80 border-gray-100 hover:border-brand-primary text-gray-800"
+                  >
+                    {option}
+                  </Button>
+                ))}
+              </div>
             </Card>
           </motion.div>
         )}
